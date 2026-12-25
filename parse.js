@@ -7,7 +7,7 @@ const VN = (() => {
   const has = (o,k) => Object.prototype.hasOwnProperty.call(o,k);
   const num = t => /^\d{1,3}([.,]\d{3})+$/.test(t) ? +t.replace(/[.,]/g,'') : /^\d+([.,]\d+)?$/.test(t) ? +t.replace(',','.') : null;
   const split = s => s.normalize('NFC').replace(/(\d)(?=(tr|triệu|k|nghìn|ngàn|tỷ|tỉ|củ|đ|₫|vnđ|vnd)(?![a-zà-ỹ]))/gi,'$1 ')
-    .replace(/(^|\s)(tr|k)(?=\d)/gi,'$1$2 ').replace(/[,;.!?]+(?=\s|$)/g,' ').trim().split(/\s+/).filter(Boolean);
+    .replace(/(^|\s)(tr|k)(?=\d)/gi,'$1$2 ').replace(/(^|\s)(\d{1,3}(?: \d{3})* 000)(?=\s|$)/g,(m,p,n)=>p+n.replace(/ /g,'')).replace(/[,;.!?]+(?=\s|$)/g,' ').trim().split(/\s+/).filter(Boolean);
 
   // Đọc một cụm số bắt đầu ở i. Trả {end, value, money}
   function run(w, i) {
@@ -64,6 +64,13 @@ const VN = (() => {
     return {date:out, rest:s};
   }
   function money(s) { const w=split(s).map(x=>x.toLowerCase()); const r=run(w,0); return r.seen && r.end===w.length ? r.value : null; }
+  // Đoán doanh thu hay chi tiêu theo những chữ đầu câu; không chắc thì trả null để giữ mục đang chọn.
+  function guess(s) {
+    if (/^(thu|bán|khách)(\s|$)/.test(s)) return 'thu';
+    if (/^(chi|mua|nhập|trả|nộp|đóng|đổ xăng|thuê)(\s|$)/.test(s)) return 'chi';
+    if (/^((tiền|phí|cước|chi phí) )*(vận chuyển|chuyển hàng|gửi hàng|ship|xăng|dầu|điện|nước|mạng|internet|thuê|mặt bằng|lương|vật tư|nguyên liệu|ăn|cơm|quảng cáo)(\s|$)/.test(s)) return 'chi';
+    return null;
+  }
   function sentence(text, now=new Date()) {
     const {date:dt, rest}=date(text.normalize('NFC'), now), raw=split(rest), w=raw.map(x=>x.toLowerCase());
     let best=null;
@@ -81,7 +88,7 @@ const VN = (() => {
       desc=[...raw.slice(0,a),...raw.slice(best.b)];
     }
     let d=desc.join(' ').trim(); if (d) d=d[0].toUpperCase()+d.slice(1);
-    return {date:dt, desc:d, amount:best?best.v:null, kind:w[0]==='chi'?'chi':w[0]==='thu'?'thu':null};
+    return {date:dt, desc:d, amount:best?best.v:null, kind:guess(w.join(' '))};
   }
   function short(n) { // 2850000 -> "2 triệu 850 nghìn"
     const o=[]; for (const [u,t] of [[1e9,'tỷ'],[1e6,'triệu'],[1e3,'nghìn'],[1,'đồng']]) { const q=Math.floor(n/u); if(q){o.push(q+' '+t); n-=q*u;} } return o.join(' ');
