@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sổ thu chi TH17-TECH</title>
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10121c);--ink:light-dark(#141a3a,#eceefa);--soft:light-dark(#555c7d,#a5abc9);--rule:light-dark(#b9c3f0,#39426f);--hover:light-dark(#eef1ff,#1a1f36);--blue:light-dark(#2440c4,#22339a);--link:light-dark(#2440c4,#a3b2ff);--red:#d7261e;--redink:light-dark(#c01d16,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:6px;padding:8px 14px;cursor:pointer;font-weight:600;background:none}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid #ffb300;outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);min-height:100vh}
+#entry{background:var(--blue);color:#fff;padding:24px max(20px,2vw) 40px}
+#entry form{display:grid;gap:16px;position:sticky;top:20px}
+h1{font-size:clamp(26px,3vw,32px);line-height:1.1;margin:0 0 18px;font-weight:700}
+label,.lab{display:block;font-weight:500;font-size:15px;margin-bottom:5px}
+#entry input{width:100%;min-height:48px;padding:8px 12px;border:0;border-radius:6px;background:#fff;color:#141a3a;color-scheme:light}
+#entry input::placeholder{color:#626a8c}
+#amount{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:8px;background:#0003}
+.seg button{color:inherit}
+.seg [aria-pressed=true]{background:#fff;color:#1b2f99}
+.say{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+#mic{width:56px;padding:0;background:var(--red);color:#fff;display:grid;place-items:center}
+#mic.on{background:#fff;color:var(--red);animation:p 1s infinite alternate}
+@keyframes p{to{box-shadow:0 0 0 7px #fff5}}
+@media(prefers-reduced-motion:reduce){#mic.on{animation:none}}
+.note{font-size:14px;margin:5px 0 0;min-height:21px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{min-height:44px;padding:6px 12px;font-size:14px;font-weight:500;color:#fff;box-shadow:inset 0 0 0 1px #fff8}
+.date{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px}
+.date button{color:#fff;font-size:14px;padding:6px 10px;box-shadow:inset 0 0 0 1px #fff8}
+#save{background:#fff;color:#1b2f99;font-size:18px;min-height:54px;font-weight:700}
+#cancel{color:#fff;text-decoration:underline}
+#book{padding:24px clamp(16px,3vw,48px) 100px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.nav{display:flex;align-items:center;gap:2px;flex-wrap:wrap}
+.nav b{font-size:17px;padding:0 4px}
+.nav button,.txt{color:var(--link)}
+.seg.light{background:var(--hover)}.seg.light button{padding:4px 14px}
+.seg.light [aria-pressed=true]{background:var(--blue);color:#fff}
+#export{background:var(--red);color:#fff}
+.head{text-align:center;margin:28px 0 14px}
+.head h2{font-size:clamp(19px,2.3vw,25px);line-height:1.2;margin:0 0 4px;text-wrap:balance}
+.head p{margin:0;color:var(--soft)}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0 0;padding:14px 0;border-block:2px solid var(--ink)}
+.sum span{display:block;font-size:14px;color:var(--soft)}
+.sum b{font-size:clamp(15px,2.2vw,23px);font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse}
+th{font-size:14px;text-align:left;padding:8px;border-bottom:2px solid var(--ink)}
+td{padding:4px 8px;height:48px;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}
+th:first-child,td:first-child{width:104px;border-right:1px solid var(--redink);white-space:nowrap;padding-left:0}
+.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+td.act{width:104px;text-align:right;white-space:nowrap;padding:0}
+.act button{padding:6px 8px;font-size:14px;font-weight:500;color:var(--link)}
+tbody tr:not(.e):hover,tr.ed{background:var(--hover)}
+tfoot td{font-weight:700;border-bottom:2px solid var(--ink)}
+#status{margin:12px 0;padding:10px 14px;background:var(--hover);border-radius:6px}
+#toast{position:fixed;inset:auto 16px 16px;margin:auto;max-width:460px;background:#141a3a;color:#fff;border-radius:8px;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;box-shadow:0 6px 24px #0006;z-index:5}
+#toast button{color:#ffd54f;white-space:nowrap;flex:none}
+dialog{width:min(560px,calc(100vw - 32px));border:0;border-radius:10px;background:var(--bg);color:var(--ink);padding:22px}
+dialog::backdrop{background:#0009}
+dialog form{display:grid;gap:12px}dialog h2{margin:0;font-size:22px}
+dialog input,dialog textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--soft);border-radius:6px;background:var(--bg)}
+dialog .bar{justify-content:flex-end}
+.pri{background:var(--blue);color:#fff}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}#entry form{position:static}#entry{padding-bottom:28px}}
+@media(max-width:520px){th:first-child,td:first-child{width:52px;font-size:14px}.yr{display:none}td,th{padding-inline:6px}td.act{width:50px}.act button{display:block;margin-left:auto;padding:4px;min-height:40px}#export{width:100%}.sum{gap:8px}}
+</style></head><body>
+<main>
+<section id="entry"><form id="f" autocomplete="off">
+<h1>Sổ thu chi TH17-TECH</h1>
+<div class="seg" role="group" aria-label="Loại sổ"><button type="button" id="k-thu">Doanh thu</button><button type="button" id="k-chi">Chi tiêu</button></div>
+<div><label for="say">Nói hoặc gõ cả câu</label>
+<div class="say"><input id="say" placeholder="Bán 3 máy tạo khói 855 nghìn"><button type="button" id="mic" aria-label="Bấm để nói" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"/></svg></button></div>
+<p class="note" id="heard" aria-live="polite">Ngày, giao dịch và số tiền sẽ tự điền xuống dưới.</p></div>
+<div><label for="date">Ngày tháng <span id="wd"></span></label><div class="date"><input type="date" id="date" required><button type="button" id="d0">Hôm nay</button><button type="button" id="d1">Hôm qua</button></div></div>
+<div><label for="desc">Giao dịch</label><input id="desc" maxlength="300" placeholder="Nội dung giao dịch"><div class="chips" id="chips"></div></div>
+<div><label for="amount">Số tiền (₫)</label><input id="amount" inputmode="text" placeholder="0"><p class="note" id="read"></p></div>
+<button id="save">Ghi vào sổ</button><button type="button" id="cancel" hidden>Thôi, không sửa nữa</button>
+<p class="note" id="err" role="alert"></p>
+</form></section>
+<section id="book">
+<div class="bar"><div class="nav"><button type="button" id="prev" aria-label="Kỳ trước">‹</button><b id="range"></b><button type="button" id="next" aria-label="Kỳ sau">›</button><button type="button" id="now">Hiện tại</button></div>
+<div class="seg light" role="group" aria-label="Xem theo"><button type="button" id="v-week">Tuần</button><button type="button" id="v-month">Tháng</button></div></div>
+<div class="sum"><div><span>Doanh thu</span><b id="s-thu">–</b></div><div><span>Chi tiêu</span><b id="s-chi">–</b></div><div><span>Còn lại</span><b id="s-net">–</b></div></div>
+<div class="head"><h2 id="title"></h2><p id="sub"></p></div>
+<p id="status">Đang mở sổ…</p>
+<table><thead><tr><th>Ngày<span class="yr"> tháng</span></th><th>Giao dịch</th><th class="n">Số tiền</th><th><span hidden>Sửa</span></th></tr></thead><tbody id="rows"></tbody><tfoot><tr><td></td><td>Tổng cộng</td><td class="n" id="tot"></td><td></td></tr></tfoot></table>
+<div class="bar" style="margin-top:20px"><button type="button" class="txt" id="open">Thông tin hộ kinh doanh và danh mục</button><button type="button" id="export">Xuất Excel</button></div>
+</section></main>
+<div id="toast" role="status" hidden><span id="tmsg"></span><button type="button" id="undo">Hoàn tác</button></div>
+<dialog id="pd"><form id="pf"><h2>Nhập mã PIN để mở sổ</h2><div><label for="pin">Mã PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password"></div><p class="note" id="perr" role="alert"></p><div class="bar"><button class="pri">Mở sổ</button></div></form></dialog>
+<dialog id="dlg"><form id="sf"><h2>Thông tin in trên sổ</h2>
+<div><label for="i-name">Hộ, cá nhân kinh doanh</label><input id="i-name"></div>
+<div><label for="i-tax">Mã số thuế</label><input id="i-tax"></div>
+<div><label for="i-addr">Địa chỉ</label><input id="i-addr"></div>
+<div><label for="i-place">Địa điểm kinh doanh</label><input id="i-place"></div>
+<div><label for="i-thu">Danh mục doanh thu (mỗi dòng một mục)</label><textarea id="i-thu" rows="4"></textarea></div>
+<div><label for="i-chi">Danh mục chi tiêu (mỗi dòng một mục)</label><textarea id="i-chi" rows="6"></textarea></div>
+<p class="note" id="serr" role="alert"></p>
+<div class="bar"><button type="button" class="txt" id="close">Đóng</button><button class="pri" id="ssave">Lưu</button></div></form></dialog>
+<script src="parse.js"></script><script src="excel.js"></script><script src="sheet.js"></script><script src="app.js"></script>
+</body></html>
