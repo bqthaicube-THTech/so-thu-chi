@@ -84,9 +84,14 @@ for(const v of ['week','month'])$('v-'+v).onclick=()=>{view=v;subscribe();keep()
 const step=n=>{if(view==='week')at=shift(at,7*n);else{const d=parseD(at);at=VN.iso(new Date(d.getFullYear(),d.getMonth()+n,1))}subscribe();keep()};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);$('now').onclick=()=>{at=today();subscribe();keep()};
 $('cancel').onclick=clear;
+// Xóa câu đang nhập để nói câu mới; nếu micro đang bật thì nghe tiếp, bỏ qua phần đã nói.
+$('wipe').onclick=()=>{const F=['say','desc','amount'],old=F.map(i=>$(i).value),d=$('date').value,k=[touched,byVoice];clearTimeout(quiet);base='';skip=got;
+  F.forEach(i=>$(i).value='');if(byVoice){$('date').value=today();touched=byVoice=false}
+  $('err').textContent='';drawDate();drawRead();keep();heard(on?'Đã xóa. Đang nghe câu mới…':'Đã xóa. Bấm micro để nói câu mới.');
+  if(old.some(Boolean))toast('Đã xóa câu đang nhập.',async()=>{F.forEach((i,n)=>$(i).value=old[n]);$('date').value=d;[touched,byVoice]=k;drawDate();drawRead();keep()})};
 
 // Giọng nói: dùng nhận giọng của trình duyệt (vi-VN).
-let dict=null,rec=null,on=false,base='',quiet=0;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let dict=null,rec=null,on=false,base='',quiet=0,skip=0,got=0;const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const mic=v=>{on=v;$('mic').classList.toggle('on',v);$('mic').setAttribute('aria-pressed',v);$('mic').setAttribute('aria-label',v?'Dừng nghe':'Bấm để nói')};
 const heard=t=>$('heard').textContent=t, KEY='Bạn gõ vào ô trên, hoặc chạm ô rồi dùng nút micro của bàn phím điện thoại.';
 function words(final,part){base=(base+(final||'')).trimStart();$('say').value=(base+(part?' '+part.trim():'')).trim();const r=fromSentence();clearTimeout(quiet);if(final&&r&&r.amount&&r.desc)quiet=setTimeout(stopVoice,2200)}
@@ -99,8 +104,8 @@ function voiceErr(c){mic(false);
 $('mic').onclick=()=>{if(on)return stopVoice();base='';
   if(dict){dict.start({language:'vi'}).catch(e=>voiceErr(e&&e.code));mic(true);heard('Đang nghe…');return}
   if(!SR)return voiceErr('none');
-  let bad=false;rec=new SR();rec.lang='vi-VN';rec.interimResults=true;rec.continuous=true;
-  rec.onresult=e=>{let f='',p='';for(let i=0;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)f+=' '+r[0].transcript.trim();else p+=r[0].transcript}base='';words(f,p)};
+  let bad=false;skip=got=0;rec=new SR();rec.lang='vi-VN';rec.interimResults=true;rec.continuous=true;
+  rec.onresult=e=>{let f='',p='';got=e.results.length;if(got<=skip)return;for(let i=skip;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)f+=' '+r[0].transcript.trim();else p+=r[0].transcript}base='';words(f,p)};
   rec.onerror=e=>{bad=true;voiceErr(e.error)};rec.onend=()=>{if(!bad)done()};
   try{rec.start();mic(true);heard('Đang nghe…')}catch{voiceErr('none')}};
 
