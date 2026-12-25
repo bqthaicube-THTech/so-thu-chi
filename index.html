@@ -73,7 +73,7 @@ dialog .bar{justify-content:flex-end}
 </style></head><body>
 <main>
 <section id="entry"><form id="f" autocomplete="off">
-<h1>Sổ thu chi TH17-TECH</h1>
+<h1>Sổ thu chi <span style="white-space:nowrap">TH17-TECH</span></h1>
 <div class="seg" role="group" aria-label="Loại sổ"><button type="button" id="k-thu">Doanh thu</button><button type="button" id="k-chi">Chi tiêu</button></div>
 <div><label for="say">Nói hoặc gõ cả câu</label>
 <div class="say"><input id="say" placeholder="Bán 3 máy tạo khói 855 nghìn"><button type="button" id="mic" aria-label="Bấm để nói" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5M8.5 21.5h7"/></svg></button></div>
@@ -94,7 +94,7 @@ dialog .bar{justify-content:flex-end}
 <div class="bar" style="margin-top:20px"><button type="button" class="txt" id="open">Thông tin hộ kinh doanh và danh mục</button><button type="button" id="export">Xuất Excel</button></div>
 </section></main>
 <div id="toast" role="status" hidden><span id="tmsg"></span><button type="button" id="undo">Hoàn tác</button></div>
-<dialog id="pd"><form id="pf"><h2>Nhập mã PIN để mở sổ</h2><div><label for="pin">Mã PIN</label><input id="pin" type="password" inputmode="numeric" autocomplete="current-password"></div><p class="note" id="perr" role="alert"></p><div class="bar"><button class="pri">Mở sổ</button></div></form></dialog>
+<dialog id="pd"><form id="pf"><h2>Nhập mã PIN để mở sổ</h2><div><label for="pin">Mã PIN</label><input id="pin" type="text" inputmode="numeric" autocomplete="off" maxlength="12" style="-webkit-text-security:disc"></div><p class="note" id="perr" role="alert"></p><div class="bar"><button class="pri">Mở sổ</button></div></form></dialog>
 <dialog id="dlg"><form id="sf"><h2>Thông tin in trên sổ</h2>
 <div><label for="i-name">Hộ, cá nhân kinh doanh</label><input id="i-name"></div>
 <div><label for="i-tax">Mã số thuế</label><input id="i-tax"></div>
